@@ -70,6 +70,7 @@
       this.bugs = def.bugs.map((b) => new window.Bug(b.x, b.y));
       this.enemies = def.enemies.map((e) => new window.Enemy(e));
       this.waterParcels = (def.waterParcels || []).map((wp) => new window.WaterParcel(wp.x, wp.y));
+      this.mechanisms = (def.mechanisms || []).map((m) => new window.ArchimedesMechanism(m));
       this.player = new window.Player(def.spawn.x, def.spawn.y);
       this.particles.clear();
 
@@ -193,6 +194,17 @@
           this.sfx.checkpoint();
           this.particles.burst(cp.x, cp.y - 24, "#8af5b7", 16, 160);
           this.particles.floatText(cp.x, cp.y - 48, "CHECKPOINT!", "#8af5b7");
+        }
+      }
+
+      // Rotating Archimedes screw mechanisms (lift & move water parcels)
+      for (const m of this.mechanisms) {
+        m.update(dt, this.waterParcels, this.particles);
+        if (
+          this.player.tongue.active &&
+          Math.hypot(this.player.tongue.tipX - m.x, this.player.tongue.tipY - m.y) < 34
+        ) {
+          m.boost();
         }
       }
 
@@ -410,6 +422,7 @@
       this.drawGoal(ctx);
 
       // Entities
+      for (const m of this.mechanisms) m.draw(ctx, this.camX, this.camY);
       for (const wp of this.waterParcels) wp.draw(ctx, this.camX, this.camY, this.time);
       for (const bug of this.bugs) bug.draw(ctx, this.camX, this.camY, this.time);
       for (const enemy of this.enemies) enemy.draw(ctx, this.camX, this.camY, this.time);

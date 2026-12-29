@@ -279,7 +279,117 @@
     }
   }
 
+  class ArchimedesMechanism {
+    constructor(def) {
+      this.x = def.x;         // bottom intake center X
+      this.y = def.y;         // bottom intake center Y
+      this.endX = def.endX;   // top discharge center X
+      this.endY = def.endY;   // top discharge center Y
+      this.radius = def.radius || 22;
+      this.spinSpeed = def.spinSpeed || 3.2;
+      this.phase = 0;
+      this.boostTimer = 0;
+      this.angle = Math.atan2(this.endY - this.y, this.endX - this.x);
+      this.length = Math.hypot(this.endX - this.x, this.endY - this.y);
+    }
+
+    boost() {
+      this.boostTimer = 2.5;
+    }
+
+    update(dt, waterParcels, particles) {
+      if (this.boostTimer > 0) this.boostTimer -= dt;
+      const mult = this.boostTimer > 0 ? 2.1 : 1;
+      this.phase += dt * this.spinSpeed * mult;
+
+      const ux = (this.endX - this.x) / this.length;
+      const uy = (this.endY - this.y) / this.length;
+
+      for (const wp of waterParcels) {
+        const cx = wp.x + wp.w / 2;
+        const cy = wp.y + wp.h / 2;
+        // Project parcel center onto screw axis
+        const relX = cx - this.x;
+        const relY = cy - this.y;
+        const proj = relX * ux + relY * uy;
+        const perp = Math.abs(-relX * uy + relY * ux);
+
+        if (proj >= -28 && proj <= this.length + 10 && perp <= this.radius + 20) {
+          // Lift water parcel smoothly up along the rotating Archimedes screw
+          const liftSpeed = 88 * mult;
+          wp.x += ux * liftSpeed * dt;
+          wp.y += uy * liftSpeed * dt;
+          wp.vx = ux * 45;
+          wp.vy = uy * 45;
+
+          // Release with a gentle arc at the top discharge
+          if (proj >= this.length - 8) {
+            wp.vx = ux * 155;
+            wp.vy = -170;
+            if (particles && wp.splashCooldown <= 0) {
+              wp.splashCooldown = 0.45;
+              particles.burst(this.endX, this.endY, "#8ce8ff", 8, 120);
+            }
+          }
+        }
+      }
+    }
+
+    draw(ctx, camX, camY) {
+      const sx = this.x - camX;
+      const sy = this.y - camY;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(this.angle);
+
+      // Wooden/stone trough backing
+      ctx.fillStyle = "rgba(62, 42, 26, 0.72)";
+      ctx.strokeStyle = "#b8894c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-8, -this.radius, this.length + 16, this.radius * 2, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rotating bronze central shaft
+      ctx.fillStyle = "#8c6239";
+      ctx.fillRect(-4, -5, this.length + 8, 10);
+
+      // Animated helical Archimedes screw blades
+      const bladeSpacing = 22;
+      const scroll = ((this.phase * 14) % bladeSpacing + bladeSpacing) % bladeSpacing;
+      ctx.strokeStyle = this.boostTimer > 0 ? "#ffe066" : "#e5b869";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      for (let x = scroll - bladeSpacing; x < this.length + 4; x += bladeSpacing) {
+        if (x < -4 || x > this.length + 4) continue;
+        ctx.beginPath();
+        ctx.moveTo(x - 6, -this.radius + 5);
+        ctx.lineTo(x + 8, this.radius - 5);
+        ctx.stroke();
+      }
+
+      // Rotating crank gear wheel at intake
+      ctx.save();
+      ctx.translate(0, 0);
+      ctx.rotate(this.phase);
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.moveTo(-12, 0);
+      ctx.lineTo(12, 0);
+      ctx.moveTo(0, -12);
+      ctx.lineTo(0, 12);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
   window.Bug = Bug;
   window.Enemy = Enemy;
   window.WaterParcel = WaterParcel;
+  window.ArchimedesMechanism = ArchimedesMechanism;
 })();
