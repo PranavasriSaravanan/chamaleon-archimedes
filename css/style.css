@@ -91,6 +91,18 @@ html, body {
   color: var(--text-muted);
 }
 
+.timer-pill.urgent {
+  border-color: rgba(231, 76, 60, 0.8);
+  background: rgba(120, 20, 20, 0.78);
+  color: #ffb3ad;
+  animation: timerPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes timerPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
 .heart {
   display: inline-block;
   width: 14px;

@@ -10,6 +10,8 @@
   const hudScore = document.getElementById("hud-score");
   const hudLevel = document.getElementById("hud-level");
   const hudBugs = document.getElementById("hud-bugs");
+  const hudTimer = document.getElementById("hud-timer");
+  const hudTimerPill = document.getElementById("hud-timer-pill");
   const colorButtons = Array.from(document.querySelectorAll(".color-btn"));
   const btnMute = document.getElementById("btn-mute");
 
@@ -36,6 +38,13 @@
       hudScore.textContent = String(data.score);
       hudLevel.textContent = `${data.level} / ${data.totalLevels}`;
       hudBugs.textContent = `${data.bugsCaught} / ${data.totalBugs}`;
+      if (typeof data.timeLeft === "number") {
+        const totalSec = Math.ceil(data.timeLeft);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const secs = String(totalSec % 60).padStart(2, "0");
+        hudTimer.textContent = `${mins}:${secs}`;
+        hudTimerPill.classList.toggle("urgent", totalSec <= 15);
+      }
       this.setActiveColor(data.color);
     },
     showLevelClear(name, score, bugsCaught, totalBugs) {
@@ -43,11 +52,10 @@
       document.getElementById("clear-stats").textContent = `Score: ${score}  •  Fireflies: ${bugsCaught} / ${totalBugs}`;
       this.showScreen("levelClear");
     },
-    showEnd(victory, score, bugsCaught, totalBugs) {
+    showEnd(victory, score, bugsCaught, totalBugs, customTitle) {
       document.getElementById("end-badge").textContent = victory ? "ADVENTURE COMPLETE" : "TRY AGAIN";
-      document.getElementById("end-title").textContent = victory
-        ? "You Reached the Golden Scroll!"
-        : "Archimedes Ran Out of Hearts";
+      document.getElementById("end-title").textContent =
+        customTitle || (victory ? "You Reached the Golden Scroll!" : "Archimedes Ran Out of Hearts");
       document.getElementById("end-stats").textContent = `Final Score: ${score}  •  Fireflies: ${bugsCaught} / ${totalBugs}`;
       this.showScreen("end");
     }

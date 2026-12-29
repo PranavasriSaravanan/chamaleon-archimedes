@@ -78,6 +78,7 @@
 
       this.camX = 0;
       this.camY = Math.max(0, def.height - this.viewH);
+      this.timeLeft = def.timeLimit || (90 + index * 15);
       this.updateHUD();
     }
 
@@ -176,6 +177,17 @@
 
     update(dt) {
       this.time += dt;
+
+      // Countdown timer
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this.state = "end";
+        const bugsCaught = this.bugs.filter((b) => b.collected).length;
+        this.sfx.hurt();
+        this.ui.showEnd(false, this.score, bugsCaught, this.bugs.length, "Time Ran Out!");
+        return;
+      }
+      this.updateHUD();
 
       // Moving & unstable floor tiles
       for (const p of this.platforms) {
@@ -420,7 +432,8 @@
       // Goal Portal
       const goal = this.level.goal;
       if (Math.hypot(this.player.x + this.player.w / 2 - goal.x, this.player.y + this.player.h / 2 - goal.y) < 46) {
-        this.score += 300;
+        const timeBonus = Math.floor(this.timeLeft) * 10;
+        this.score += 300 + timeBonus;
         this.sfx.clear();
         this.updateHUD();
         const bugsCaught = this.bugs.filter((b) => b.collected).length;
@@ -480,7 +493,8 @@
         totalLevels: window.LEVELS.length,
         bugsCaught,
         totalBugs: this.bugs.length,
-        color: this.player.color
+        color: this.player.color,
+        timeLeft: this.timeLeft
       });
     }
 
