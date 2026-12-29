@@ -49,6 +49,9 @@
       mechanisms: [
         { x: 400, y: 520, endX: 520, endY: 410, radius: 20, spinSpeed: 3.2 }
       ],
+      cisterns: [
+        { x: 1125, y: 438, w: 84, h: 42, capacity: 2 }
+      ],
       enemies: [
         { type: "beetle", x: 340, y: 516, minX: 220, maxX: 480, speed: 65 },
         { type: "beetle", x: 1290, y: 456, minX: 1140, maxX: 1400, speed: 75 },

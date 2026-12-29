@@ -71,6 +71,7 @@
       this.enemies = def.enemies.map((e) => new window.Enemy(e));
       this.waterParcels = (def.waterParcels || []).map((wp) => new window.WaterParcel(wp.x, wp.y));
       this.mechanisms = (def.mechanisms || []).map((m) => new window.ArchimedesMechanism(m));
+      this.cisterns = (def.cisterns || []).map((c) => new window.Cistern(c));
       this.player = new window.Player(def.spawn.x, def.spawn.y);
       this.particles.clear();
 
@@ -260,6 +261,28 @@
         }
       }
 
+      // Upper cisterns (collect lifted water parcels)
+      for (const c of this.cisterns) {
+        c.update(dt);
+        for (let i = this.waterParcels.length - 1; i >= 0; i--) {
+          const wp = this.waterParcels[i];
+          if (c.receiveParcel(wp)) {
+            this.waterParcels.splice(i, 1);
+            const pts = c.isFull() ? 350 : 200;
+            this.score += pts;
+            this.sfx.checkpoint();
+            this.particles.burst(c.x + c.w / 2, c.y + 8, "#7ce8ff", 18, 170);
+            this.particles.floatText(
+              c.x + c.w / 2,
+              c.y - 18,
+              c.isFull() ? `CISTERN FULL +${pts}!` : `FILLED +${pts}`,
+              c.isFull() ? "#8af5b7" : "#7ce8ff"
+            );
+            this.updateHUD();
+          }
+        }
+      }
+
       // Bugs
       for (const bug of this.bugs) {
         bug.update(dt, this.time);
@@ -440,6 +463,7 @@
       this.drawGoal(ctx);
 
       // Entities
+      for (const c of this.cisterns) c.draw(ctx, this.camX, this.camY, this.time);
       for (const m of this.mechanisms) m.draw(ctx, this.camX, this.camY);
       for (const wp of this.waterParcels) wp.draw(ctx, this.camX, this.camY, this.time);
       for (const bug of this.bugs) bug.draw(ctx, this.camX, this.camY, this.time);

@@ -394,8 +394,85 @@
     }
   }
 
+  class Cistern {
+    constructor(def) {
+      this.x = def.x;
+      this.y = def.y;
+      this.w = def.w || 84;
+      this.h = def.h || 42;
+      this.capacity = def.capacity || 2;
+      this.filled = 0;
+      this.visualFill = 0;
+    }
+
+    isFull() {
+      return this.filled >= this.capacity;
+    }
+
+    receiveParcel(wp) {
+      if (this.isFull()) return false;
+      const cx = wp.x + wp.w / 2;
+      const cy = wp.y + wp.h / 2;
+      if (cx > this.x && cx < this.x + this.w && cy > this.y - 10 && cy < this.y + this.h + 10) {
+        this.filled += 1;
+        return true;
+      }
+      return false;
+    }
+
+    update(dt) {
+      const target = this.filled / this.capacity;
+      this.visualFill += (target - this.visualFill) * Math.min(1, dt * 6);
+    }
+
+    draw(ctx, camX, camY, time) {
+      const sx = this.x - camX;
+      const sy = this.y - camY;
+
+      // Stone basin interior
+      ctx.fillStyle = "#1c2a2d";
+      ctx.fillRect(sx + 6, sy + 6, this.w - 12, this.h - 10);
+
+      // Animated aqua water level
+      if (this.visualFill > 0.01) {
+        const waterH = (this.h - 14) * this.visualFill;
+        const wy = sy + this.h - 6 - waterH;
+        const wGrad = ctx.createLinearGradient(sx, wy, sx, sy + this.h - 6);
+        wGrad.addColorStop(0, "#7ce8ff");
+        wGrad.addColorStop(1, "#1e7ec9");
+        ctx.fillStyle = wGrad;
+        ctx.fillRect(sx + 7, wy, this.w - 14, waterH);
+
+        // Shimmering water surface wave
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.fillRect(sx + 7, wy + Math.sin(time * 4) * 1.2, this.w - 14, 3);
+      }
+
+      // Carved stone walls
+      ctx.strokeStyle = this.isFull() ? "#52f296" : "#8aa19e";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, sy + this.h);
+      ctx.lineTo(sx + this.w, sy + this.h);
+      ctx.lineTo(sx + this.w, sy);
+      ctx.stroke();
+
+      // Label / fill counter
+      ctx.fillStyle = this.isFull() ? "#8af5b7" : "#d9f6ff";
+      ctx.font = "800 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        this.isFull() ? "FULL" : `${this.filled} / ${this.capacity}`,
+        sx + this.w / 2,
+        sy - 8
+      );
+    }
+  }
+
   window.Bug = Bug;
   window.Enemy = Enemy;
   window.WaterParcel = WaterParcel;
   window.ArchimedesMechanism = ArchimedesMechanism;
+  window.Cistern = Cistern;
 })();
