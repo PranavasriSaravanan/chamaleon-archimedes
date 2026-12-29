@@ -471,9 +471,104 @@
     }
   }
 
+  class PredatorEye {
+    constructor(def) {
+      this.x = def.x;
+      this.y = def.y;
+      this.color = def.color || "green";
+      this.range = def.range || 125;
+      this.alertLevel = 0; // 0 = calm, 1 = full alert
+      this.blinkTimer = 2 + Math.random() * 3;
+      this.isBlinking = false;
+      this.detected = false;
+      this.lookX = 0;
+      this.lookY = 0;
+    }
+
+    update(dt, player) {
+      this.blinkTimer -= dt;
+      if (this.blinkTimer <= 0) {
+        this.isBlinking = !this.isBlinking;
+        this.blinkTimer = this.isBlinking ? 0.14 : 2.2 + Math.random() * 2.5;
+      }
+
+      const px = player.x + player.w / 2;
+      const py = player.y + player.h / 2;
+      const dx = px - this.x;
+      const dy = py - this.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      this.lookX = (dx / dist) * 3.2;
+      this.lookY = (dy / dist) * 2.2;
+
+      const camouflagedMatch = player.color === this.color || player.camouflaged;
+      const inRange = dist < this.range;
+      this.detected = inRange && !camouflagedMatch;
+
+      if (this.detected) {
+        this.alertLevel = Math.min(1, this.alertLevel + dt * 2.6);
+      } else {
+        this.alertLevel = Math.max(0, this.alertLevel - dt * 1.8);
+      }
+
+      return this.alertLevel >= 1 && player.invuln <= 0;
+    }
+
+    draw(ctx, camX, camY, time) {
+      const theme = window.COLOR_THEMES[this.color] || window.COLOR_THEMES.green;
+      const sx = this.x - camX;
+      const sy = this.y - camY;
+      const alert = this.alertLevel > 0.15;
+      const eyeColor = alert ? "#ff4d4d" : theme.light;
+
+      // Subtle detection radius warning ring
+      if (alert) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 77, 77, ${0.18 + this.alertLevel * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, this.range * (0.88 + Math.sin(time * 8) * 0.04), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Shadow bush backdrop
+      ctx.fillStyle = "rgba(8, 20, 18, 0.72)";
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 26, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blinking predator eyes pair
+      const eyeH = this.isBlinking ? 1.5 : 6.5;
+      for (const offset of [-10, 10]) {
+        ctx.fillStyle = eyeColor;
+        ctx.beginPath();
+        ctx.ellipse(sx + offset, sy, 6.5, eyeH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (!this.isBlinking) {
+          // Vertical slit pupil tracking player
+          ctx.fillStyle = "#12080a";
+          ctx.beginPath();
+          ctx.ellipse(sx + offset + this.lookX * 0.5, sy + this.lookY * 0.4, 2, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Animated exclamation warning indicator
+      if (alert) {
+        const bounce = Math.sin(time * 14) * 3;
+        ctx.fillStyle = "#ff4d4d";
+        ctx.font = "900 18px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", sx, sy - 22 + bounce);
+      }
+    }
+  }
+
   window.Bug = Bug;
   window.Enemy = Enemy;
   window.WaterParcel = WaterParcel;
   window.ArchimedesMechanism = ArchimedesMechanism;
   window.Cistern = Cistern;
+  window.PredatorEye = PredatorEye;
 })();

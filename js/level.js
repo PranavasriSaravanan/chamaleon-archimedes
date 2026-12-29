@@ -52,6 +52,10 @@
       cisterns: [
         { x: 1125, y: 438, w: 84, h: 42, capacity: 2 }
       ],
+      predatorEyes: [
+        { x: 940, y: 392, color: "amber", range: 115 },
+        { x: 1800, y: 332, color: "green", range: 120 }
+      ],
       enemies: [
         { type: "beetle", x: 340, y: 516, minX: 220, maxX: 480, speed: 65 },
         { type: "beetle", x: 1290, y: 456, minX: 1140, maxX: 1400, speed: 75 },

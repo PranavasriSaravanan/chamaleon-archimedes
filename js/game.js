@@ -72,6 +72,7 @@
       this.waterParcels = (def.waterParcels || []).map((wp) => new window.WaterParcel(wp.x, wp.y));
       this.mechanisms = (def.mechanisms || []).map((m) => new window.ArchimedesMechanism(m));
       this.cisterns = (def.cisterns || []).map((c) => new window.Cistern(c));
+      this.predatorEyes = (def.predatorEyes || []).map((pe) => new window.PredatorEye(pe));
       this.player = new window.Player(def.spawn.x, def.spawn.y);
       this.particles.clear();
 
@@ -303,6 +304,14 @@
         }
       }
 
+      // Camouflage predator eyes (animated warning & detection)
+      for (const eye of this.predatorEyes) {
+        if (eye.update(dt, this.player)) {
+          eye.alertLevel = 0;
+          this.damagePlayer(false);
+        }
+      }
+
       // Bugs
       for (const bug of this.bugs) {
         bug.update(dt, this.time);
@@ -483,6 +492,7 @@
       this.drawGoal(ctx);
 
       // Entities
+      for (const eye of this.predatorEyes) eye.draw(ctx, this.camX, this.camY, this.time);
       for (const c of this.cisterns) c.draw(ctx, this.camX, this.camY, this.time);
       for (const m of this.mechanisms) m.draw(ctx, this.camX, this.camY, this.player.color);
       for (const wp of this.waterParcels) wp.draw(ctx, this.camX, this.camY, this.time);
