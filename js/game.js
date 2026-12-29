@@ -85,6 +85,7 @@
     startNewGame() {
       this.loadLevel(0, false);
       this.sfx.ensure();
+      this.sfx.startMusic();
       this.setState("playing");
       this.updateHUD();
     }
@@ -141,6 +142,7 @@
       }
       if (nearest) {
         nearest.rotate(deltaRad);
+        this.sfx.rotate();
       }
     }
 
@@ -337,7 +339,7 @@
           wp.push(this.player.facing * -210);
           wp.vy = -190;
           this.score += 50;
-          this.sfx.bug();
+          this.sfx.splash();
           this.particles.burst(wp.x + wp.w / 2, wp.y + wp.h / 2, "#7ce8ff", 12, 150);
           this.particles.floatText(wp.x + wp.w / 2, wp.y - 12, "SPLASH +50", "#7ce8ff");
           this.updateHUD();

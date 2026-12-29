@@ -3,6 +3,8 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.musicTimer = null;
+      this.musicStep = 0;
     }
 
     ensure() {
@@ -18,8 +20,36 @@
       return this.ctx;
     }
 
+    startMusic() {
+      if (this.musicTimer || this.muted) return;
+      // Gentle pentatonic jungle marimba loop
+      const melody = [261.6, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7, 392.0];
+      this.musicTimer = setInterval(() => {
+        if (this.muted) return;
+        const freq = melody[this.musicStep % melody.length];
+        this.tone(freq, freq * 1.005, 0.22, "sine", 0.032);
+        if (this.musicStep % 2 === 0) {
+          this.tone(130.8, 110, 0.14, "triangle", 0.025);
+        }
+        this.musicStep++;
+      }, 420);
+    }
+
+    stopMusic() {
+      if (this.musicTimer) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
+    }
+
     toggleMute() {
       this.muted = !this.muted;
+      if (this.muted) {
+        this.stopMusic();
+      } else {
+        this.ensure();
+        this.startMusic();
+      }
       return this.muted;
     }
 
@@ -80,6 +110,19 @@
       notes.forEach((n, i) => {
         setTimeout(() => this.tone(n, n * 1.02, 0.18, "triangle", 0.13), i * 95);
       });
+    }
+
+    splash() {
+      this.tone(360, 740, 0.11, "sine", 0.09);
+      setTimeout(() => this.tone(520, 280, 0.12, "triangle", 0.06), 45);
+    }
+
+    rotate() {
+      this.tone(240, 190, 0.055, "square", 0.045);
+    }
+
+    bump() {
+      this.tone(150, 85, 0.08, "triangle", 0.07);
     }
   }
 
