@@ -20,7 +20,7 @@
         { x: 580, y: 480, w: 190, h: 26, color: "green", style: "vine" },
         { x: 830, y: 420, w: 220, h: 26, color: "amber", style: "wood" },
         { x: 1110, y: 480, w: 320, h: 220, color: "stone" },
-        { x: 1490, y: 420, w: 170, h: 26, color: "green", style: "vine" },
+        { x: 1490, y: 420, w: 170, h: 26, color: "green", style: "vine", unstable: true },
         { x: 1720, y: 360, w: 190, h: 26, color: "amber", style: "wood" },
         { x: 1970, y: 400, w: 430, h: 300, color: "stone" },
         // Decorative upper ledge with bonus bugs

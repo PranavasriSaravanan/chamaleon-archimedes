@@ -176,18 +176,38 @@
     update(dt) {
       this.time += dt;
 
-      // Moving platforms (track dx/dy so the player rides smoothly)
+      // Moving & unstable floor tiles
       for (const p of this.platforms) {
         p.dx = 0;
         p.dy = 0;
-        if (!p.move) continue;
-        const prevX = p.x;
-        const prevY = p.y;
-        const offset = Math.sin(this.time * p.move.speed) * p.move.amp;
-        if (p.move.axis === "y") p.y = p.baseY + offset;
-        if (p.move.axis === "x") p.x = p.baseX + offset;
-        p.dx = p.x - prevX;
-        p.dy = p.y - prevY;
+        if (p.move) {
+          const prevX = p.x;
+          const prevY = p.y;
+          const offset = Math.sin(this.time * p.move.speed) * p.move.amp;
+          if (p.move.axis === "y") p.y = p.baseY + offset;
+          if (p.move.axis === "x") p.x = p.baseX + offset;
+          p.dx = p.x - prevX;
+          p.dy = p.y - prevY;
+        }
+        if (p.unstable) {
+          if (p.crumbling) {
+            p.crumbleTimer -= dt;
+            if (Math.random() < dt * 10) {
+              this.particles.burst(p.x + Math.random() * p.w, p.y + p.h, "#d4a373", 1, 60);
+            }
+            if (p.crumbleTimer <= 0) {
+              p.crumbling = false;
+              p.broken = true;
+              p.respawnTimer = 4.5;
+              this.particles.burst(p.x + p.w / 2, p.y + p.h / 2, "#b5835a", 16, 170);
+            }
+          } else if (p.broken) {
+            p.respawnTimer -= dt;
+            if (p.respawnTimer <= 0) {
+              p.broken = false;
+            }
+          }
+        }
       }
 
       // Update player
@@ -590,8 +610,14 @@
     }
 
     drawPlatform(ctx, p) {
-      const sx = p.x - this.camX;
-      const sy = p.y - this.camY;
+      if (p.broken) return;
+      let sx = p.x - this.camX;
+      let sy = p.y - this.camY;
+      if (p.crumbling) {
+        const intensity = 1.5 + (2.0 - Math.max(0, p.crumbleTimer)) * 2.2;
+        sx += (Math.random() - 0.5) * intensity;
+        sy += (Math.random() - 0.5) * intensity;
+      }
 
       if (p.color === "stone") {
         // Ancient stone block body

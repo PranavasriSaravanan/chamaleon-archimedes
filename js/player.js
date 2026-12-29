@@ -161,6 +161,11 @@
             // Carry player along with moving platforms
             if (p.dx) this.x = Math.max(0, Math.min(levelWidth - this.w, this.x + p.dx));
             if (p.dy) this.y += p.dy;
+            // Trigger unstable floor tile crumbling
+            if (p.unstable && !p.crumbling && !p.broken) {
+              p.crumbling = true;
+              p.crumbleTimer = 2.0;
+            }
           } else if (this.vy < 0 && p.color === "stone") {
             this.y = p.y + p.h;
             this.vy = 0;
@@ -197,6 +202,7 @@
     }
 
     isPlatformSolid(p) {
+      if (p.broken) return false;
       return p.color === "stone" || p.color === this.color;
     }
 
