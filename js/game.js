@@ -296,8 +296,11 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Parallax distant mountains
+      // Parallax chromatic jungle scenery
       this.drawParallax(ctx, w, h);
+
+      // Hanging canopy vines (background layer)
+      this.drawVines(ctx, w, h);
 
       // Camouflage zones
       for (const z of this.camoZones) {
@@ -349,27 +352,114 @@
     }
 
     drawParallax(ctx, w, h) {
-      // Distant hills
-      ctx.fillStyle = "rgba(8, 20, 22, 0.28)";
+      // Soft diagonal jungle sunbeams
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const bx = ((i * 310 - this.camX * 0.08) % (w + 320) + (w + 320)) % (w + 320) - 160;
+        const beamGrad = ctx.createLinearGradient(bx, 0, bx + 110, h);
+        beamGrad.addColorStop(0, "rgba(255, 244, 179, 0.14)");
+        beamGrad.addColorStop(0.65, "rgba(120, 245, 185, 0.05)");
+        beamGrad.addColorStop(1, "rgba(255, 244, 179, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 90, 0);
+        ctx.lineTo(bx + 240, h);
+        ctx.lineTo(bx + 110, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Far mountain ridge
+      ctx.fillStyle = "rgba(12, 36, 40, 0.42)";
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w + 60; x += 60) {
-        const wx = x + this.camX * 0.2;
-        const y = h - 130 - Math.sin(wx * 0.005) * 45 - Math.cos(wx * 0.011) * 24;
+        const wx = x + this.camX * 0.12;
+        const y = h - 185 - Math.sin(wx * 0.004) * 52 - Math.cos(wx * 0.009) * 28;
         ctx.lineTo(x, y);
       }
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
 
-      // Ambient drifting motes
-      ctx.fillStyle = "rgba(255, 245, 180, 0.22)";
-      for (let i = 0; i < 16; i++) {
-        const x = ((i * 173 - this.camX * 0.15) % w + w) % w;
-        const y = (i * 97 + Math.sin(this.time * 0.8 + i) * 25) % (h - 60);
+      // Mid-ground tropical tree trunks & leafy canopies
+      const trunkSpan = 190;
+      const startIdx = Math.floor((this.camX * 0.25) / trunkSpan) - 1;
+      for (let i = startIdx; i < startIdx + Math.ceil(w / trunkSpan) + 3; i++) {
+        const tx = i * trunkSpan - this.camX * 0.25;
+        const sway = Math.sin(this.time * 0.9 + i) * 3;
+        const trunkW = 18 + (Math.abs(i * 7) % 14);
+        const topY = 85 + (Math.abs(i * 29) % 70);
+
+        // Trunk
+        ctx.fillStyle = "rgba(28, 52, 44, 0.62)";
+        ctx.fillRect(tx - trunkW / 2, topY, trunkW, h - topY);
+
+        // Chromatic canopy dome
+        const canopyColors = ["rgba(38, 128, 86, 0.65)", "rgba(46, 152, 102, 0.58)", "rgba(34, 118, 112, 0.6)"];
+        ctx.fillStyle = canopyColors[Math.abs(i) % canopyColors.length];
         ctx.beginPath();
-        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.ellipse(tx + sway, topY + 8, 68, 38, 0, 0, Math.PI * 2);
+        ctx.ellipse(tx - 38 + sway, topY + 26, 44, 26, 0, 0, Math.PI * 2);
+        ctx.ellipse(tx + 40 + sway, topY + 24, 46, 28, 0, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Near jungle bush silhouette
+      ctx.fillStyle = "rgba(18, 64, 48, 0.52)";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 48; x += 48) {
+        const wx = x + this.camX * 0.4;
+        const y = h - 72 - Math.abs(Math.sin(wx * 0.015)) * 34 - Math.cos(wx * 0.03) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ambient drifting golden pollen & chromatic fireflies
+      for (let i = 0; i < 20; i++) {
+        const x = ((i * 173 - this.camX * 0.15) % w + w) % w;
+        const y = (i * 97 + Math.sin(this.time * 0.9 + i) * 24) % (h - 50);
+        const colors = ["rgba(255, 240, 140, 0.38)", "rgba(110, 245, 175, 0.32)", "rgba(120, 210, 255, 0.28)"];
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.arc(x, y, 2 + (i % 2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawVines(ctx, w, h) {
+      const spacing = 160;
+      const startIdx = Math.floor((this.camX * 0.55) / spacing) - 1;
+      for (let i = startIdx; i < startIdx + Math.ceil(w / spacing) + 3; i++) {
+        const vx = i * spacing - this.camX * 0.55 + ((Math.abs(i * 37) % 50) - 25);
+        const len = 110 + (Math.abs(i * 53) % 130);
+        const sway = Math.sin(this.time * 1.4 + i * 1.7) * 14;
+
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(46, 175, 95, 0.65)" : "rgba(68, 198, 118, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(vx, -6);
+        ctx.quadraticCurveTo(vx + sway * 0.6, len * 0.5, vx + sway, len);
+        ctx.stroke();
+
+        // Vine leaves
+        const leafCount = Math.floor(len / 34);
+        for (let l = 1; l <= leafCount; l++) {
+          const t = l / (leafCount + 0.5);
+          const lx = vx + sway * t * t;
+          const ly = len * t;
+          const side = l % 2 === 0 ? 1 : -1;
+          ctx.fillStyle = l % 3 === 0 ? "#4cd987" : "#27ae60";
+          ctx.beginPath();
+          ctx.ellipse(lx + side * 8, ly, 8, 4, side * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -378,20 +468,85 @@
       const sy = p.y - this.camY;
 
       if (p.color === "stone") {
-        ctx.fillStyle = "#2c3d3f";
+        // Ancient stone block body
+        const stoneGrad = ctx.createLinearGradient(sx, sy, sx, sy + p.h);
+        stoneGrad.addColorStop(0, "#465e5b");
+        stoneGrad.addColorStop(0.25, "#334747");
+        stoneGrad.addColorStop(1, "#223032");
+        ctx.fillStyle = stoneGrad;
         ctx.fillRect(sx, sy, p.w, p.h);
-        ctx.fillStyle = "#48695f";
-        ctx.fillRect(sx, sy, p.w, 12);
-        ctx.fillStyle = "#5cb87c";
-        ctx.fillRect(sx, sy, p.w, 5);
+
+        // Carved stone brick grid
+        ctx.strokeStyle = "rgba(15, 24, 24, 0.42)";
+        ctx.lineWidth = 1.5;
+        const brickW = 48;
+        const brickH = 26;
+        for (let row = 0; row * brickH < p.h; row++) {
+          const by = sy + row * brickH;
+          if (row > 0) {
+            ctx.beginPath();
+            ctx.moveTo(sx, by);
+            ctx.lineTo(sx + p.w, by);
+            ctx.stroke();
+          }
+          const offset = (row % 2) * (brickW / 2);
+          for (let x = offset; x < p.w; x += brickW) {
+            if (x <= 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx + x, by);
+            ctx.lineTo(sx + x, Math.min(sy + p.h, by + brickH));
+            ctx.stroke();
+          }
+        }
+
+        // Lush mossy grass cap
+        ctx.fillStyle = "#2ecc71";
+        ctx.fillRect(sx, sy, p.w, 8);
+        ctx.fillStyle = "#76f2a4";
+        ctx.fillRect(sx, sy, p.w, 3);
+
+        // Tropical grass tufts & small chromatic flowers along the ledge
+        const seed = Math.floor(p.x / 10);
+        for (let x = 18; x < p.w - 18; x += 38) {
+          const fx = sx + x;
+          // Hanging moss/vine tab
+          ctx.fillStyle = "#249c57";
+          ctx.beginPath();
+          ctx.arc(fx + 6, sy + 9, 5, 0, Math.PI);
+          ctx.fill();
+
+          // Small fern blade
+          ctx.fillStyle = "#3ae37d";
+          ctx.beginPath();
+          ctx.ellipse(fx - 4, sy - 4, 3, 7, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(fx + 2, sy - 5, 3, 8, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Occasional tropical flower
+          if ((Math.floor(x / 38) + seed) % 3 === 0) {
+            const flowerColors = ["#ff6b8b", "#ffd166", "#5cc4ff"];
+            ctx.fillStyle = flowerColors[(Math.floor(x / 38) + seed) % flowerColors.length];
+            ctx.beginPath();
+            ctx.arc(fx, sy - 8, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff8c4";
+            ctx.beginPath();
+            ctx.arc(fx, sy - 8, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
         return;
       }
 
       const theme = window.COLOR_THEMES[p.color];
       const solid = this.player.color === p.color;
       ctx.save();
-      ctx.globalAlpha = solid ? 1 : 0.28;
-      ctx.fillStyle = solid ? theme.main : theme.dark;
+      ctx.globalAlpha = solid ? 1 : 0.3;
+      const pGrad = ctx.createLinearGradient(sx, sy, sx, sy + p.h);
+      pGrad.addColorStop(0, solid ? theme.light : theme.main);
+      pGrad.addColorStop(0.3, solid ? theme.main : theme.dark);
+      pGrad.addColorStop(1, theme.dark);
+      ctx.fillStyle = pGrad;
       ctx.fillRect(sx, sy, p.w, p.h);
       ctx.strokeStyle = solid ? theme.light : theme.main;
       ctx.lineWidth = solid ? 2.5 : 1.5;
