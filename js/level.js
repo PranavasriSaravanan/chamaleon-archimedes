@@ -17,15 +17,15 @@
       goal: { x: 2220, y: 310 },
       platforms: [
         { x: 0, y: 540, w: 520, h: 160, color: "stone" },
-        { x: 580, y: 480, w: 190, h: 26, color: "green" },
-        { x: 830, y: 420, w: 220, h: 26, color: "amber" },
+        { x: 580, y: 480, w: 190, h: 26, color: "green", style: "vine" },
+        { x: 830, y: 420, w: 220, h: 26, color: "amber", style: "wood" },
         { x: 1110, y: 480, w: 320, h: 220, color: "stone" },
-        { x: 1490, y: 420, w: 170, h: 26, color: "green" },
-        { x: 1720, y: 360, w: 190, h: 26, color: "amber" },
+        { x: 1490, y: 420, w: 170, h: 26, color: "green", style: "vine" },
+        { x: 1720, y: 360, w: 190, h: 26, color: "amber", style: "wood" },
         { x: 1970, y: 400, w: 430, h: 300, color: "stone" },
         // Decorative upper ledge with bonus bugs
-        { x: 270, y: 410, w: 150, h: 22, color: "green" },
-        { x: 1210, y: 340, w: 150, h: 22, color: "amber" }
+        { x: 270, y: 410, w: 150, h: 22, color: "green", style: "vine" },
+        { x: 1210, y: 340, w: 150, h: 22, color: "amber", style: "wood" }
       ],
       camoZones: [
         { x: 1170, y: 410, w: 140, h: 70, color: "green" }

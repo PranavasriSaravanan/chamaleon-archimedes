@@ -155,12 +155,18 @@
     update(dt) {
       this.time += dt;
 
-      // Moving platforms
+      // Moving platforms (track dx/dy so the player rides smoothly)
       for (const p of this.platforms) {
+        p.dx = 0;
+        p.dy = 0;
         if (!p.move) continue;
+        const prevX = p.x;
+        const prevY = p.y;
         const offset = Math.sin(this.time * p.move.speed) * p.move.amp;
         if (p.move.axis === "y") p.y = p.baseY + offset;
         if (p.move.axis === "x") p.x = p.baseX + offset;
+        p.dx = p.x - prevX;
+        p.dy = p.y - prevY;
       }
 
       // Update player
@@ -570,6 +576,66 @@
       const solid = this.player.color === p.color;
       ctx.save();
       ctx.globalAlpha = solid ? 1 : 0.3;
+
+      if (p.style === "wood") {
+        // Wooden plank jungle structure with rope lashings
+        ctx.fillStyle = "#8a562d";
+        ctx.fillRect(sx, sy, p.w, p.h);
+        // Plank segments & grain
+        ctx.strokeStyle = "#4d2c12";
+        ctx.lineWidth = 2;
+        for (let x = 0; x < p.w; x += 28) {
+          ctx.strokeRect(sx + x + 1, sy + 1, Math.min(28, p.w - x) - 2, p.h - 2);
+        }
+        // Chromatic top trim so player immediately sees solidity color
+        ctx.fillStyle = solid ? theme.main : theme.dark;
+        ctx.fillRect(sx, sy, p.w, 5);
+        // Rope bindings at edges
+        ctx.fillStyle = "#d9c28c";
+        ctx.fillRect(sx + 8, sy, 6, p.h);
+        ctx.fillRect(sx + p.w - 14, sy, 6, p.h);
+        ctx.restore();
+        return;
+      }
+
+      if (p.style === "vine") {
+        // Interwoven jungle vine ledge with dangling tendrils
+        const vGrad = ctx.createLinearGradient(sx, sy, sx, sy + p.h);
+        vGrad.addColorStop(0, solid ? theme.light : theme.main);
+        vGrad.addColorStop(0.5, solid ? theme.main : theme.dark);
+        vGrad.addColorStop(1, theme.dark);
+        ctx.fillStyle = vGrad;
+        ctx.beginPath();
+        ctx.roundRect(sx, sy, p.w, p.h, 10);
+        ctx.fill();
+        // Diagonal vine wrap lines
+        ctx.strokeStyle = "rgba(10, 50, 28, 0.45)";
+        ctx.lineWidth = 2;
+        for (let x = 14; x < p.w - 8; x += 24) {
+          ctx.beginPath();
+          ctx.moveTo(sx + x, sy + 2);
+          ctx.lineTo(sx + x + 10, sy + p.h - 2);
+          ctx.stroke();
+        }
+        // Dangling vine tendrils underneath
+        ctx.strokeStyle = solid ? theme.main : theme.dark;
+        ctx.lineWidth = 2.5;
+        for (let x = 26; x < p.w - 20; x += 48) {
+          const sway = Math.sin(this.time * 2.2 + x) * 4;
+          ctx.beginPath();
+          ctx.moveTo(sx + x, sy + p.h - 2);
+          ctx.quadraticCurveTo(sx + x + sway, sy + p.h + 12, sx + x + sway * 1.4, sy + p.h + 22);
+          ctx.stroke();
+        }
+        if (!solid) {
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = theme.main;
+          ctx.strokeRect(sx + 1, sy + 1, p.w - 2, p.h - 2);
+        }
+        ctx.restore();
+        return;
+      }
+
       const pGrad = ctx.createLinearGradient(sx, sy, sx, sy + p.h);
       pGrad.addColorStop(0, solid ? theme.light : theme.main);
       pGrad.addColorStop(0.3, solid ? theme.main : theme.dark);

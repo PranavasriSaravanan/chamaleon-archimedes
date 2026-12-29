@@ -157,6 +157,9 @@
             this.y = p.y - this.h;
             this.vy = 0;
             this.onGround = true;
+            // Carry player along with moving platforms
+            if (p.dx) this.x = Math.max(0, Math.min(levelWidth - this.w, this.x + p.dx));
+            if (p.dy) this.y += p.dy;
           } else if (this.vy < 0 && p.color === "stone") {
             this.y = p.y + p.h;
             this.vy = 0;
