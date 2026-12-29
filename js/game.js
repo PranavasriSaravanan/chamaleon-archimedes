@@ -7,6 +7,11 @@
       this.sfx = new window.SoundFX();
       this.particles = new window.ParticleSystem();
 
+      this.viewW = 960;
+      this.viewH = 540;
+      this.dpr = 1;
+      this.rafId = null;
+
       this.state = "title"; // title, playing, paused, levelClear, end
       this.levelIndex = 0;
       this.score = 0;
@@ -22,8 +27,30 @@
         onJump: () => this.sfx.jump()
       };
 
+      this.resizeCanvas();
+      window.addEventListener("resize", () => this.resizeCanvas());
       this.loadLevel(0, false);
       this.bindLoop();
+    }
+
+    resizeCanvas() {
+      const rect = this.canvas.getBoundingClientRect();
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(this.viewW * this.dpr);
+      const targetH = Math.round(this.viewH * this.dpr);
+      if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+        this.canvas.width = targetW;
+        this.canvas.height = targetH;
+      }
+      this.displayW = rect.width || this.viewW;
+      this.displayH = rect.height || this.viewH;
+    }
+
+    setState(nextState) {
+      this.state = nextState;
+      if (nextState === "playing" || nextState === "paused" || nextState === "title") {
+        this.ui.showScreen(nextState);
+      }
     }
 
     loadLevel(index, keepScore = true) {
@@ -45,23 +72,21 @@
       this.particles.clear();
 
       this.camX = 0;
-      this.camY = Math.max(0, def.height - this.canvas.height);
+      this.camY = Math.max(0, def.height - this.viewH);
       this.updateHUD();
     }
 
     startNewGame() {
       this.loadLevel(0, false);
-      this.state = "playing";
       this.sfx.ensure();
-      this.ui.showScreen("playing");
+      this.setState("playing");
       this.updateHUD();
     }
 
     nextLevel() {
       if (this.levelIndex + 1 < window.LEVELS.length) {
         this.loadLevel(this.levelIndex + 1, true);
-        this.state = "playing";
-        this.ui.showScreen("playing");
+        this.setState("playing");
         this.updateHUD();
       } else {
         this.startNewGame();
@@ -70,18 +95,15 @@
 
     restartLevel() {
       this.loadLevel(this.levelIndex, true);
-      this.state = "playing";
-      this.ui.showScreen("playing");
+      this.setState("playing");
       this.updateHUD();
     }
 
     togglePause() {
       if (this.state === "playing") {
-        this.state = "paused";
-        this.ui.showScreen("paused");
+        this.setState("paused");
       } else if (this.state === "paused") {
-        this.state = "playing";
-        this.ui.showScreen("playing");
+        this.setState("playing");
       }
     }
 
@@ -101,8 +123,8 @@
     shootTongueAtScreen(clientX, clientY) {
       if (this.state !== "playing") return;
       const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
+      const scaleX = this.viewW / rect.width;
+      const scaleY = this.viewH / rect.height;
       const worldX = (clientX - rect.left) * scaleX + this.camX;
       const worldY = (clientY - rect.top) * scaleY + this.camY;
       this.player.shootTongue(worldX, worldY, this.sfx);
@@ -116,7 +138,7 @@
     bindLoop() {
       this.lastFrame = performance.now();
       const tick = (now) => {
-        const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
+        const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000));
         this.lastFrame = now;
         if (this.state === "playing") {
           this.update(dt);
@@ -124,9 +146,9 @@
           this.time += dt * 0.5;
         }
         this.render();
-        requestAnimationFrame(tick);
+        this.rafId = requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+      this.rafId = requestAnimationFrame(tick);
     }
 
     update(dt) {
@@ -237,11 +259,15 @@
         }
       }
 
-      // Camera smooth follow
-      const targetX = this.player.x - this.canvas.width * 0.38;
-      const targetY = this.player.y - this.canvas.height * 0.52;
-      this.camX += (Math.max(0, Math.min(this.level.width - this.canvas.width, targetX)) - this.camX) * Math.min(1, dt * 6.5);
-      this.camY += (Math.max(0, Math.min(this.level.height - this.canvas.height, targetY)) - this.camY) * Math.min(1, dt * 5);
+      // Camera smooth follow (exponential damping for smooth motion)
+      const targetX = this.player.x - this.viewW * 0.38;
+      const targetY = this.player.y - this.viewH * 0.52;
+      const maxCamX = Math.max(0, this.level.width - this.viewW);
+      const maxCamY = Math.max(0, this.level.height - this.viewH);
+      const dampX = 1 - Math.exp(-7 * dt);
+      const dampY = 1 - Math.exp(-5.5 * dt);
+      this.camX += (Math.max(0, Math.min(maxCamX, targetX)) - this.camX) * dampX;
+      this.camY += (Math.max(0, Math.min(maxCamY, targetY)) - this.camY) * dampY;
 
       this.particles.update(dt);
     }
@@ -286,8 +312,9 @@
 
     render() {
       const ctx = this.ctx;
-      const w = this.canvas.width;
-      const h = this.canvas.height;
+      const w = this.viewW;
+      const h = this.viewH;
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
       // Sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
