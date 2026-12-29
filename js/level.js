@@ -76,18 +76,41 @@
       skyBottom: "#1e4163",
       width: 2650,
       height: 700,
+      timeLimit: 75,
       spawn: { x: 90, y: 470 },
       goal: { x: 2470, y: 260 },
+      hints: [
+        { x: 570, y: 410, text: "SPLIT PATHS • WATCH FOR COLLAPSING TILES" },
+        { x: 1340, y: 365, text: "DUAL CISTERNS • FILL BOTH!" }
+      ],
       platforms: [
         { x: 0, y: 540, w: 420, h: 160, color: "stone" },
-        { x: 480, y: 480, w: 180, h: 26, color: "blue" },
-        { x: 720, y: 410, w: 180, h: 26, color: "green" },
-        { x: 960, y: 350, w: 180, h: 26, color: "amber" },
+        // Split lower & upper paths
+        { x: 480, y: 480, w: 180, h: 26, color: "blue", style: "wood" },
+        { x: 720, y: 410, w: 180, h: 26, color: "green", style: "vine", unstable: true },
+        { x: 960, y: 350, w: 180, h: 26, color: "amber", style: "wood" },
+        { x: 720, y: 530, w: 220, h: 26, color: "blue", style: "vine" },
         { x: 1200, y: 470, w: 300, h: 230, color: "stone" },
         { x: 1560, y: 410, w: 190, h: 26, color: "blue", move: { axis: "y", amp: 55, speed: 1.4 } },
-        { x: 1820, y: 340, w: 180, h: 26, color: "amber" },
-        { x: 2060, y: 300, w: 180, h: 26, color: "blue" },
+        { x: 1820, y: 340, w: 180, h: 26, color: "amber", style: "wood", unstable: true },
+        { x: 2060, y: 300, w: 180, h: 26, color: "blue", style: "vine" },
         { x: 2290, y: 350, w: 360, h: 350, color: "stone" }
+      ],
+      waterParcels: [
+        { x: 260, y: 500 },
+        { x: 1320, y: 430 }
+      ],
+      mechanisms: [
+        { x: 380, y: 520, endX: 500, endY: 415, radius: 20, spinSpeed: 3.6 },
+        { x: 1410, y: 455, endX: 1525, endY: 350, radius: 20, spinSpeed: 3.6 }
+      ],
+      cisterns: [
+        { x: 1220, y: 428, w: 80, h: 42, capacity: 1 },
+        { x: 2310, y: 308, w: 80, h: 42, capacity: 1 }
+      ],
+      predatorEyes: [
+        { x: 1050, y: 320, color: "blue", range: 120 },
+        { x: 1910, y: 310, color: "amber", range: 125 }
       ],
       camoZones: [
         { x: 1280, y: 400, w: 130, h: 70, color: "blue" }
