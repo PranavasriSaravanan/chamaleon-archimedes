@@ -42,6 +42,10 @@
         { x: 1815, y: 315 },
         { x: 2080, y: 350 }
       ],
+      waterParcels: [
+        { x: 230, y: 500 },
+        { x: 1230, y: 440 }
+      ],
       enemies: [
         { type: "beetle", x: 340, y: 516, minX: 220, maxX: 480, speed: 65 },
         { type: "beetle", x: 1290, y: 456, minX: 1140, maxX: 1400, speed: 75 },

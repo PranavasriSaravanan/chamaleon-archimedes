@@ -69,6 +69,7 @@
       this.checkpoints = def.checkpoints.map((c) => ({ ...c, active: false }));
       this.bugs = def.bugs.map((b) => new window.Bug(b.x, b.y));
       this.enemies = def.enemies.map((e) => new window.Enemy(e));
+      this.waterParcels = (def.waterParcels || []).map((wp) => new window.WaterParcel(wp.x, wp.y));
       this.player = new window.Player(def.spawn.x, def.spawn.y);
       this.particles.clear();
 
@@ -192,6 +193,40 @@
           this.sfx.checkpoint();
           this.particles.burst(cp.x, cp.y - 24, "#8af5b7", 16, 160);
           this.particles.floatText(cp.x, cp.y - 48, "CHECKPOINT!", "#8af5b7");
+        }
+      }
+
+      // Water parcels (movable interactive jungle objects)
+      for (const wp of this.waterParcels) {
+        wp.update(dt, this.platforms, this.level.width, this.level.height);
+
+        // Push parcel when player walks into it
+        if (this.player.overlaps(wp)) {
+          const playerCenter = this.player.x + this.player.w / 2;
+          const wpCenter = wp.x + wp.w / 2;
+          const dir = playerCenter <= wpCenter ? 1 : -1;
+          wp.push(dir * Math.max(120, Math.abs(this.player.vx) * 1.15));
+          if (dir > 0) this.player.x = wp.x - this.player.w;
+          else this.player.x = wp.x + wp.w;
+        }
+
+        // Pull/nudge parcel with sticky tongue & splash bonus
+        if (
+          this.player.tongue.active &&
+          wp.splashCooldown <= 0 &&
+          this.player.tongue.tipX > wp.x - 8 &&
+          this.player.tongue.tipX < wp.x + wp.w + 8 &&
+          this.player.tongue.tipY > wp.y - 8 &&
+          this.player.tongue.tipY < wp.y + wp.h + 8
+        ) {
+          wp.splashCooldown = 0.65;
+          wp.push(this.player.facing * -210);
+          wp.vy = -190;
+          this.score += 50;
+          this.sfx.bug();
+          this.particles.burst(wp.x + wp.w / 2, wp.y + wp.h / 2, "#7ce8ff", 12, 150);
+          this.particles.floatText(wp.x + wp.w / 2, wp.y - 12, "SPLASH +50", "#7ce8ff");
+          this.updateHUD();
         }
       }
 
@@ -375,6 +410,7 @@
       this.drawGoal(ctx);
 
       // Entities
+      for (const wp of this.waterParcels) wp.draw(ctx, this.camX, this.camY, this.time);
       for (const bug of this.bugs) bug.draw(ctx, this.camX, this.camY, this.time);
       for (const enemy of this.enemies) enemy.draw(ctx, this.camX, this.camY, this.time);
 

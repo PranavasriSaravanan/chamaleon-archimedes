@@ -181,6 +181,105 @@
     }
   }
 
+  class WaterParcel {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.w = 30;
+      this.h = 30;
+      this.vx = 0;
+      this.vy = 0;
+      this.splashCooldown = 0;
+      this.phase = Math.random() * Math.PI * 2;
+    }
+
+    update(dt, platforms, levelWidth, levelHeight) {
+      if (this.splashCooldown > 0) this.splashCooldown -= dt;
+
+      // Friction & gravity
+      this.vx *= Math.pow(0.08, dt);
+      if (Math.abs(this.vx) < 2) this.vx = 0;
+      this.vy = Math.min(720, this.vy + 1100 * dt);
+
+      // Move X
+      this.x = Math.max(0, Math.min(levelWidth - this.w, this.x + this.vx * dt));
+
+      // Move & collide Y with solid stone or matching surfaces
+      const prevBottom = this.y + this.h;
+      this.y += this.vy * dt;
+      for (const p of platforms) {
+        if (
+          this.x < p.x + p.w &&
+          this.x + this.w > p.x &&
+          this.y < p.y + p.h &&
+          this.y + this.h > p.y
+        ) {
+          if (this.vy >= 0 && prevBottom <= p.y + 18) {
+            this.y = p.y - this.h;
+            this.vy = 0;
+            if (p.dx) this.x = Math.max(0, Math.min(levelWidth - this.w, this.x + p.dx));
+          }
+        }
+      }
+
+      if (this.y > levelHeight + 80) {
+        this.vy = 0;
+        this.y = levelHeight - 120;
+      }
+    }
+
+    push(amount) {
+      this.vx = amount;
+    }
+
+    draw(ctx, camX, camY, time) {
+      const sx = this.x - camX;
+      const sy = this.y - camY;
+      const wobble = Math.sin(time * 4 + this.phase) * 1.2;
+
+      // Soft aqua aura
+      const grad = ctx.createRadialGradient(
+        sx + this.w / 2,
+        sy + this.h / 2,
+        4,
+        sx + this.w / 2,
+        sy + this.h / 2,
+        28
+      );
+      grad.addColorStop(0, "rgba(80, 210, 255, 0.55)");
+      grad.addColorStop(1, "rgba(80, 210, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(sx + this.w / 2, sy + this.h / 2, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Translucent water parcel body
+      const bodyGrad = ctx.createLinearGradient(sx, sy, sx + this.w, sy + this.h);
+      bodyGrad.addColorStop(0, "rgba(155, 235, 255, 0.92)");
+      bodyGrad.addColorStop(0.5, "rgba(52, 168, 235, 0.88)");
+      bodyGrad.addColorStop(1, "rgba(22, 108, 175, 0.94)");
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#d9f6ff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(sx + wobble * 0.3, sy, this.w, this.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden/leaf parcel strap
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(sx + this.w / 2 - 2.5 + wobble * 0.3, sy + 1, 5, this.h - 2);
+      ctx.fillRect(sx + 1 + wobble * 0.3, sy + this.h / 2 - 2, this.w - 2, 4);
+
+      // Glossy highlight & inner droplet icon
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.beginPath();
+      ctx.ellipse(sx + 9, sy + 8, 5, 2.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   window.Bug = Bug;
   window.Enemy = Enemy;
+  window.WaterParcel = WaterParcel;
 })();
