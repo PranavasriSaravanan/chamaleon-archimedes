@@ -209,34 +209,89 @@
       }
 
       ctx.translate(sx + this.w / 2, sy + this.h / 2);
+
+      // Soft ground shadow
+      if (this.onGround) {
+        ctx.fillStyle = "rgba(8, 22, 18, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 17, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       if (this.facing < 0) ctx.scale(-1, 1);
 
-      // Curled tail
+      // Idle breathing & jump squash/stretch animation
+      const moving = Math.abs(this.vx) > 10;
+      const bob = this.onGround ? Math.sin(moving ? this.walkCycle * 2 : time * 4) * (moving ? 1.5 : 1) : 0;
+      const stretchY = this.onGround ? 1 : Math.max(0.88, Math.min(1.12, 1 - this.vy * 0.00025));
+      const stretchX = 1 / stretchY;
+      ctx.translate(0, bob);
+      ctx.scale(stretchX, stretchY);
+
+      // Curled swaying tail
+      const tailWag = Math.sin(time * (moving ? 10 : 3.5)) * 2.5;
       ctx.strokeStyle = theme.dark;
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(-14, 4);
-      ctx.bezierCurveTo(-28, 2, -29, -12, -20, -10);
-      ctx.bezierCurveTo(-15, -9, -16, -2, -20, -3);
+      ctx.bezierCurveTo(-28, 2 + tailWag, -29, -12 + tailWag, -20, -10 + tailWag * 0.6);
+      ctx.bezierCurveTo(-15, -9 + tailWag * 0.4, -16, -2, -20, -3);
       ctx.stroke();
 
-      // Legs
-      const step = this.onGround ? Math.sin(this.walkCycle) * 4 : 3;
+      // Fluttering explorer scarf behind neck
+      const scarfWave = Math.sin(time * (moving ? 16 : 5)) * (moving ? 5 : 2);
+      ctx.fillStyle = "#e74c3c";
+      ctx.beginPath();
+      ctx.moveTo(4, -2);
+      ctx.quadraticCurveTo(-8, -4 + scarfWave * 0.5, -18, 2 + scarfWave);
+      ctx.lineTo(-15, 7 + scarfWave);
+      ctx.quadraticCurveTo(-6, 2 + scarfWave * 0.5, 5, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Back leg
+      const step = this.onGround ? Math.sin(this.walkCycle) * 5 : 3;
       ctx.strokeStyle = theme.dark;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(-6, 7);
       ctx.lineTo(-8 - step, 15);
-      ctx.moveTo(7, 7);
-      ctx.lineTo(9 + step, 15);
       ctx.stroke();
+
+      // Leather explorer satchel / backpack
+      ctx.fillStyle = "#7a4e2d";
+      ctx.strokeStyle = "#4d2f18";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-11, -5, 11, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Brass buckle
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(-7, -1, 3, 3);
 
       // Body
       ctx.fillStyle = theme.main;
       ctx.beginPath();
       ctx.ellipse(0, 2, 16, 11, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Belly highlight
+      ctx.fillStyle = theme.light;
+      ctx.globalAlpha *= 0.4;
+      ctx.beginPath();
+      ctx.ellipse(1, 6, 11, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = this.camouflaged ? 0.55 : (this.invuln > 0 && Math.floor(time * 16) % 2 === 0 ? 0.45 : 1);
+
+      // Front leg
+      ctx.strokeStyle = theme.dark;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(7, 7);
+      ctx.lineTo(9 + step, 15);
+      ctx.stroke();
 
       // Dorsal ridge
       ctx.fillStyle = theme.light;
@@ -256,6 +311,10 @@
       ctx.fillRect(-1, -5, 3, 12);
       ctx.globalAlpha = this.camouflaged ? 0.55 : (this.invuln > 0 && Math.floor(time * 16) % 2 === 0 ? 0.45 : 1);
 
+      // Scarf collar wrap
+      ctx.fillStyle = "#e74c3c";
+      ctx.fillRect(4, -5, 5, 11);
+
       // Head
       ctx.fillStyle = theme.main;
       ctx.beginPath();
@@ -265,6 +324,25 @@
       ctx.lineTo(8, 7);
       ctx.closePath();
       ctx.fill();
+
+      // Explorer pith helmet
+      ctx.fillStyle = "#e8d5a8";
+      ctx.strokeStyle = "#8c7243";
+      ctx.lineWidth = 1.5;
+      // Brim
+      ctx.beginPath();
+      ctx.ellipse(14, -9, 13, 3.2, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Dome
+      ctx.beginPath();
+      ctx.arc(13, -10, 8.5, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Chromatic hatband
+      ctx.fillStyle = theme.main;
+      ctx.fillRect(5, -11.5, 16, 2.8);
 
       // Turret eye
       ctx.fillStyle = "#fff8dc";
