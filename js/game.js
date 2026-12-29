@@ -249,17 +249,67 @@
       }
 
       // Water parcels (movable interactive jungle objects)
-      for (const wp of this.waterParcels) {
+      for (let i = 0; i < this.waterParcels.length; i++) {
+        const wp = this.waterParcels[i];
         wp.update(dt, this.platforms, this.level.width, this.level.height);
 
-        // Push parcel when player walks into it
+        // Water parcel <-> water parcel separation
+        for (let j = i + 1; j < this.waterParcels.length; j++) {
+          const other = this.waterParcels[j];
+          if (
+            wp.x < other.x + other.w &&
+            wp.x + wp.w > other.x &&
+            wp.y < other.y + other.h &&
+            wp.y + wp.h > other.y
+          ) {
+            const overlapX = Math.min(wp.x + wp.w - other.x, other.x + other.w - wp.x);
+            const push = overlapX / 2 + 0.5;
+            if (wp.x <= other.x) {
+              wp.x -= push;
+              other.x += push;
+            } else {
+              wp.x += push;
+              other.x -= push;
+            }
+          }
+        }
+
+        // Player <-> water parcel (stand on top OR push horizontally)
         if (this.player.overlaps(wp)) {
-          const playerCenter = this.player.x + this.player.w / 2;
-          const wpCenter = wp.x + wp.w / 2;
-          const dir = playerCenter <= wpCenter ? 1 : -1;
-          wp.push(dir * Math.max(120, Math.abs(this.player.vx) * 1.15));
-          if (dir > 0) this.player.x = wp.x - this.player.w;
-          else this.player.x = wp.x + wp.w;
+          const playerBottom = this.player.y + this.player.h;
+          if (this.player.vy >= 0 && playerBottom - this.player.vy * dt <= wp.y + 12) {
+            this.player.y = wp.y - this.player.h;
+            this.player.vy = 0;
+            this.player.onGround = true;
+          } else {
+            const playerCenter = this.player.x + this.player.w / 2;
+            const wpCenter = wp.x + wp.w / 2;
+            const dir = playerCenter <= wpCenter ? 1 : -1;
+            wp.push(dir * Math.max(120, Math.abs(this.player.vx) * 1.15));
+            if (dir > 0) this.player.x = wp.x - this.player.w;
+            else this.player.x = wp.x + wp.w;
+          }
+        }
+
+        // Water parcel <-> enemy (moving parcel splashes & stuns enemies)
+        if (Math.abs(wp.vx) > 65 || Math.abs(wp.vy) > 65) {
+          for (const enemy of this.enemies) {
+            if (enemy.stunTimer > 0) continue;
+            const b = enemy.getBounds();
+            if (
+              wp.x < b.x + b.w &&
+              wp.x + wp.w > b.x &&
+              wp.y < b.y + b.h &&
+              wp.y + wp.h > b.y
+            ) {
+              enemy.stun(2.8);
+              this.score += 100;
+              this.sfx.stun();
+              this.particles.burst(enemy.x, enemy.y, "#7ce8ff", 12, 150);
+              this.particles.floatText(enemy.x, enemy.y - 18, "SPLASH STUN +100", "#7ce8ff");
+              this.updateHUD();
+            }
+          }
         }
 
         // Pull/nudge parcel with sticky tongue & splash bonus
