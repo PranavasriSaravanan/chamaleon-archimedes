@@ -341,17 +341,18 @@
       }
     }
 
-    draw(ctx, camX, camY) {
+    draw(ctx, camX, camY, activeColor = "green") {
+      const theme = window.COLOR_THEMES[activeColor] || window.COLOR_THEMES.green;
       const sx = this.x - camX;
       const sy = this.y - camY;
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(this.angle);
 
-      // Wooden/stone trough backing
-      ctx.fillStyle = "rgba(62, 42, 26, 0.72)";
-      ctx.strokeStyle = "#b8894c";
-      ctx.lineWidth = 2;
+      // Wooden/stone trough backing with pigment-reactive trim
+      ctx.fillStyle = "rgba(44, 34, 28, 0.78)";
+      ctx.strokeStyle = theme.main;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.roundRect(-8, -this.radius, this.length + 16, this.radius * 2, 10);
       ctx.fill();
@@ -361,10 +362,10 @@
       ctx.fillStyle = "#8c6239";
       ctx.fillRect(-4, -5, this.length + 8, 10);
 
-      // Animated helical Archimedes screw blades
+      // Animated helical Archimedes screw blades (shift color with pigment!)
       const bladeSpacing = 22;
       const scroll = ((this.phase * 14) % bladeSpacing + bladeSpacing) % bladeSpacing;
-      ctx.strokeStyle = this.boostTimer > 0 ? "#ffe066" : "#e5b869";
+      ctx.strokeStyle = this.boostTimer > 0 ? "#ffe066" : theme.light;
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
       for (let x = scroll - bladeSpacing; x < this.length + 4; x += bladeSpacing) {
@@ -379,7 +380,7 @@
       ctx.save();
       ctx.translate(0, 0);
       ctx.rotate(this.phase);
-      ctx.strokeStyle = "#ffd166";
+      ctx.strokeStyle = theme.main;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(0, 0, 12, 0, Math.PI * 2);

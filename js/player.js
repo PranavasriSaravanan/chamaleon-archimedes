@@ -53,7 +53,8 @@
       if (sfx) sfx.shift(color);
       if (particles) {
         const theme = window.COLOR_THEMES[color];
-        particles.burst(this.x + this.w / 2, this.y + this.h / 2, theme.light, 10, 120);
+        particles.burst(this.x + this.w / 2, this.y + this.h / 2, theme.light, 12, 130);
+        particles.floatText(this.x + this.w / 2, this.y - 16, `${theme.name.toUpperCase()} SHIFT`, theme.light);
       }
     }
 

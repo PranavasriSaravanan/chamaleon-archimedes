@@ -464,7 +464,7 @@
 
       // Entities
       for (const c of this.cisterns) c.draw(ctx, this.camX, this.camY, this.time);
-      for (const m of this.mechanisms) m.draw(ctx, this.camX, this.camY);
+      for (const m of this.mechanisms) m.draw(ctx, this.camX, this.camY, this.player.color);
       for (const wp of this.waterParcels) wp.draw(ctx, this.camX, this.camY, this.time);
       for (const bug of this.bugs) bug.draw(ctx, this.camX, this.camY, this.time);
       for (const enemy of this.enemies) enemy.draw(ctx, this.camX, this.camY, this.time);
@@ -558,6 +558,7 @@
     }
 
     drawVines(ctx, w, h) {
+      const theme = window.COLOR_THEMES[this.player ? this.player.color : "green"];
       const spacing = 160;
       const startIdx = Math.floor((this.camX * 0.55) / spacing) - 1;
       for (let i = startIdx; i < startIdx + Math.ceil(w / spacing) + 3; i++) {
@@ -565,7 +566,7 @@
         const len = 110 + (Math.abs(i * 53) % 130);
         const sway = Math.sin(this.time * 1.4 + i * 1.7) * 14;
 
-        ctx.strokeStyle = i % 2 === 0 ? "rgba(46, 175, 95, 0.65)" : "rgba(68, 198, 118, 0.55)";
+        ctx.strokeStyle = i % 2 === 0 ? theme.main + "a6" : theme.light + "88";
         ctx.lineWidth = 3;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -573,14 +574,14 @@
         ctx.quadraticCurveTo(vx + sway * 0.6, len * 0.5, vx + sway, len);
         ctx.stroke();
 
-        // Vine leaves
+        // Vine leaves (shift tint with active pigment)
         const leafCount = Math.floor(len / 34);
         for (let l = 1; l <= leafCount; l++) {
           const t = l / (leafCount + 0.5);
           const lx = vx + sway * t * t;
           const ly = len * t;
           const side = l % 2 === 0 ? 1 : -1;
-          ctx.fillStyle = l % 3 === 0 ? "#4cd987" : "#27ae60";
+          ctx.fillStyle = l % 3 === 0 ? theme.light : theme.main;
           ctx.beginPath();
           ctx.ellipse(lx + side * 8, ly, 8, 4, side * 0.45, 0, Math.PI * 2);
           ctx.fill();
