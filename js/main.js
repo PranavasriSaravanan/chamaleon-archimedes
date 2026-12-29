@@ -95,6 +95,8 @@
     if (key === "3") game.shiftColor("blue");
     if (key === "q" && !e.repeat) game.cycleColor(-1);
     if (key === "e" && !e.repeat) game.cycleColor(1);
+    if (key === "r" || key === "z") game.rotateNearestMechanism(-0.12);
+    if (key === "f" || key === "c") game.rotateNearestMechanism(0.12);
     if ((key === "p" || key === "escape") && !e.repeat) game.togglePause();
     if (key === "m" && !e.repeat) {
       const muted = game.sfx.toggleMute();

@@ -123,6 +123,24 @@
       this.shiftColor(next);
     }
 
+    rotateNearestMechanism(deltaRad) {
+      if (this.state !== "playing" || !this.mechanisms.length) return;
+      let nearest = null;
+      let bestDist = Infinity;
+      const px = this.player.x + this.player.w / 2;
+      const py = this.player.y + this.player.h / 2;
+      for (const m of this.mechanisms) {
+        const d = Math.hypot(px - m.x, py - m.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = m;
+        }
+      }
+      if (nearest) {
+        nearest.rotate(deltaRad);
+      }
+    }
+
     shootTongueAtScreen(clientX, clientY) {
       if (this.state !== "playing") return;
       const rect = this.canvas.getBoundingClientRect();

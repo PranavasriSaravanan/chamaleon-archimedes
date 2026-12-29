@@ -297,6 +297,12 @@
       this.boostTimer = 2.5;
     }
 
+    rotate(deltaRad) {
+      this.angle = Math.max(-Math.PI + 0.35, Math.min(-0.25, this.angle + deltaRad));
+      this.endX = this.x + Math.cos(this.angle) * this.length;
+      this.endY = this.y + Math.sin(this.angle) * this.length;
+    }
+
     update(dt, waterParcels, particles) {
       if (this.boostTimer > 0) this.boostTimer -= dt;
       const mult = this.boostTimer > 0 ? 2.1 : 1;
