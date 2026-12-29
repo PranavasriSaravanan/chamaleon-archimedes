@@ -485,6 +485,8 @@
 
     updateHUD() {
       const bugsCaught = this.bugs.filter((b) => b.collected).length;
+      const waterFilled = this.cisterns.reduce((sum, c) => sum + c.filled, 0);
+      const waterCapacity = this.cisterns.reduce((sum, c) => sum + c.capacity, 0);
       this.ui.updateHUD({
         health: this.player.health,
         maxHealth: this.player.maxHealth,
@@ -493,6 +495,8 @@
         totalLevels: window.LEVELS.length,
         bugsCaught,
         totalBugs: this.bugs.length,
+        waterFilled,
+        waterCapacity,
         color: this.player.color,
         timeLeft: this.timeLeft
       });

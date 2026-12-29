@@ -127,6 +127,25 @@ html, body {
   box-shadow: 0 0 8px #ffe066;
 }
 
+.water-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 2px;
+  transform: rotate(-45deg);
+  background: #5ce1ff;
+  box-shadow: 0 0 8px #5ce1ff;
+}
+
+.score-pop {
+  animation: scorePop 0.28s ease-out;
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); color: #ffffff; }
+  50% { transform: scale(1.25); color: #ffe066; }
+  100% { transform: scale(1); color: #ffffff; }
+}
+
 .color-palette {
   padding: 4px;
   border-radius: 999px;

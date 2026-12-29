@@ -10,8 +10,10 @@
   const hudScore = document.getElementById("hud-score");
   const hudLevel = document.getElementById("hud-level");
   const hudBugs = document.getElementById("hud-bugs");
+  const hudWater = document.getElementById("hud-water");
   const hudTimer = document.getElementById("hud-timer");
   const hudTimerPill = document.getElementById("hud-timer-pill");
+  let lastScore = 0;
   const colorButtons = Array.from(document.querySelectorAll(".color-btn"));
   const btnMute = document.getElementById("btn-mute");
 
@@ -35,9 +37,18 @@
         span.className = "heart" + (i >= data.health ? " empty" : "");
         hudHearts.appendChild(span);
       }
+      if (data.score !== lastScore) {
+        hudScore.classList.remove("score-pop");
+        void hudScore.offsetWidth;
+        hudScore.classList.add("score-pop");
+        lastScore = data.score;
+      }
       hudScore.textContent = String(data.score);
       hudLevel.textContent = `${data.level} / ${data.totalLevels}`;
       hudBugs.textContent = `${data.bugsCaught} / ${data.totalBugs}`;
+      if (hudWater) {
+        hudWater.textContent = `${data.waterFilled || 0} / ${data.waterCapacity || 0}`;
+      }
       if (typeof data.timeLeft === "number") {
         const totalSec = Math.ceil(data.timeLeft);
         const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
