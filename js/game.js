@@ -24,6 +24,7 @@
         left: false,
         right: false,
         jumpPressed: false,
+        jumpHeld: false,
         onJump: () => this.sfx.jump()
       };
 

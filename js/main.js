@@ -85,7 +85,10 @@
     }
     if (key === "a" || key === "arrowleft") game.input.left = true;
     if (key === "d" || key === "arrowright") game.input.right = true;
-    if ((key === "w" || key === "arrowup") && !e.repeat) game.input.jumpPressed = true;
+    if (key === "w" || key === "arrowup") {
+      if (!e.repeat) game.input.jumpPressed = true;
+      game.input.jumpHeld = true;
+    }
     if (key === " " && !e.repeat) game.shootTongueForward();
     if (key === "1") game.shiftColor("green");
     if (key === "2") game.shiftColor("amber");
@@ -103,5 +106,6 @@
     const key = e.key.toLowerCase();
     if (key === "a" || key === "arrowleft") game.input.left = false;
     if (key === "d" || key === "arrowright") game.input.right = false;
+    if (key === "w" || key === "arrowup") game.input.jumpHeld = false;
   });
 })();

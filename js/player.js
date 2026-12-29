@@ -1,7 +1,13 @@
 (function () {
   const GRAVITY = 1280;
   const MOVE_SPEED = 275;
+  const GROUND_ACCEL = 2200;
+  const GROUND_DECEL = 2400;
+  const AIR_ACCEL = 1550;
+  const AIR_DECEL = 650;
   const JUMP_VEL = -545;
+  const COYOTE_TIME = 0.11;
+  const JUMP_BUFFER_TIME = 0.12;
   const TONGUE_DURATION = 0.22;
 
   class Player {
@@ -26,6 +32,8 @@
       this.invuln = 0;
       this.camouflaged = false;
       this.walkCycle = 0;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
       this.tongue = {
         active: false,
         timer: 0,
@@ -78,24 +86,50 @@
     update(dt, input, platforms, camoZones, levelWidth, levelHeight) {
       if (this.invuln > 0) this.invuln -= dt;
 
-      // Horizontal movement
+      // Horizontal movement with smooth acceleration & deceleration
       let move = 0;
       if (input.left) move -= 1;
       if (input.right) move += 1;
-      this.vx = move * MOVE_SPEED;
-      if (move !== 0) {
-        this.facing = move;
-        if (this.onGround) this.walkCycle += dt * 14;
+      const targetVx = move * MOVE_SPEED;
+      const rate = this.onGround
+        ? (move !== 0 ? GROUND_ACCEL : GROUND_DECEL)
+        : (move !== 0 ? AIR_ACCEL : AIR_DECEL);
+      if (this.vx < targetVx) {
+        this.vx = Math.min(targetVx, this.vx + rate * dt);
+      } else if (this.vx > targetVx) {
+        this.vx = Math.max(targetVx, this.vx - rate * dt);
       }
 
-      // Jump
-      if (input.jumpPressed && this.onGround) {
+      if (move !== 0) {
+        this.facing = move;
+        if (this.onGround) this.walkCycle += dt * 14 * (Math.abs(this.vx) / MOVE_SPEED);
+      }
+
+      // Coyote time & jump buffering for responsive jumping
+      if (this.onGround) {
+        this.coyoteTimer = COYOTE_TIME;
+      } else {
+        this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+      }
+
+      if (input.jumpPressed) {
+        this.jumpBufferTimer = JUMP_BUFFER_TIME;
+        input.jumpPressed = false;
+      } else {
+        this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+      }
+
+      if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
         this.vy = JUMP_VEL;
         this.onGround = false;
-        input.jumpPressed = false;
+        this.coyoteTimer = 0;
+        this.jumpBufferTimer = 0;
         if (input.onJump) input.onJump();
-      } else {
-        input.jumpPressed = false;
+      }
+
+      // Variable jump height when jump key is released early
+      if (!input.jumpHeld && this.vy < -180) {
+        this.vy += GRAVITY * 0.9 * dt;
       }
 
       // Gravity
