@@ -13,8 +13,15 @@
       skyBottom: "#2b6b59",
       width: 2400,
       height: 700,
+      timeLimit: 120,
       spawn: { x: 90, y: 470 },
       goal: { x: 2220, y: 310 },
+      hints: [
+        { x: 160, y: 410, text: "A / D: MOVE   W: JUMP" },
+        { x: 400, y: 345, text: "R / F: ROTATE SCREW" },
+        { x: 675, y: 405, text: "1 / 2 / 3: SHIFT COLOR" },
+        { x: 1165, y: 365, text: "FILL CISTERN +200" }
+      ],
       platforms: [
         { x: 0, y: 540, w: 520, h: 160, color: "stone" },
         { x: 580, y: 480, w: 190, h: 26, color: "green", style: "vine" },

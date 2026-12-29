@@ -559,6 +559,29 @@
       // Goal Portal
       this.drawGoal(ctx);
 
+      // In-world guided instruction signs (beginner-friendly stage hints)
+      if (this.level.hints) {
+        ctx.save();
+        ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        for (const h of this.level.hints) {
+          const hx = h.x - this.camX;
+          const hy = h.y - this.camY;
+          const padX = 10;
+          const tw = ctx.measureText(h.text).width + padX * 2;
+          ctx.fillStyle = "rgba(12, 28, 24, 0.78)";
+          ctx.strokeStyle = "rgba(138, 245, 183, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(hx - tw / 2, hy - 14, tw, 24, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#e8fff1";
+          ctx.fillText(h.text, hx, hy + 2);
+        }
+        ctx.restore();
+      }
+
       // Entities
       for (const eye of this.predatorEyes) eye.draw(ctx, this.camX, this.camY, this.time);
       for (const c of this.cisterns) c.draw(ctx, this.camX, this.camY, this.time);
